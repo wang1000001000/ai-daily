@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI 日报</title>
-<meta name="description" content="每天自动整理的 AI 动态：模型发布、开源项目、工具与行业新闻，中文摘要，按日期存档。">
+<title>文章收藏 · AI 日报</title>
+<meta name="description" content="精选 AI 文章收藏：每篇一句话提炼与导读要点，可搜索、按标签筛选；另有每日 AI 动态日报。">
 <style>
   :root{
     --bg:#f7f7f5; --card:#ffffff; --text:#1a1a18; --muted:#6b6b66;
@@ -21,82 +21,226 @@
     font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
     line-height:1.65;}
   .wrap{max-width:760px;margin:0 auto;padding:28px 18px 60px}
-  header{margin-bottom:8px}
   h1{font-size:30px;margin:0 0 4px;letter-spacing:.5px}
-  .sub{color:var(--muted);font-size:14px;margin:0}
-  nav.days{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 6px}
-  nav.days button{
-    appearance:none;border:1px solid var(--border);background:var(--card);color:var(--text);
-    border-radius:999px;padding:5px 14px;font-size:13px;cursor:pointer;font-family:inherit}
-  nav.days button.active{background:var(--accent);border-color:var(--accent);color:#fff}
-  .date-line{color:var(--muted);font-size:13px;margin:14px 0 12px}
+  .sub{color:var(--muted);font-size:14px;margin:0 0 18px}
+  .tabs{display:flex;gap:8px;margin:0 0 18px}
+  .tabs button{appearance:none;border:1px solid var(--border);background:var(--card);color:var(--text);
+    border-radius:999px;padding:6px 18px;font-size:14px;cursor:pointer;font-family:inherit}
+  .tabs button.active{background:var(--accent);border-color:var(--accent);color:#fff}
+  .search{width:100%;padding:10px 14px;border:1px solid var(--border);border-radius:12px;
+    background:var(--card);color:var(--text);font-size:15px;font-family:inherit;outline:none}
+  .search:focus{border-color:var(--accent)}
+  .tagbar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}
+  .tagbar button{appearance:none;border:1px solid var(--border);background:var(--card);color:var(--muted);
+    border-radius:999px;padding:3px 12px;font-size:13px;cursor:pointer;font-family:inherit}
+  .tagbar button.active{background:var(--chip);border-color:var(--chip-text);color:var(--chip-text)}
+  .count{color:var(--muted);font-size:13px;margin:12px 0}
   article{background:var(--card);border:1px solid var(--border);border-radius:14px;
     padding:16px 18px;margin:0 0 12px}
-  .tag{display:inline-block;background:var(--chip);color:var(--chip-text);
-    font-size:12px;border-radius:6px;padding:1px 8px;margin-bottom:8px}
-  article h2{font-size:17px;margin:0 0 6px;line-height:1.45}
-  article h2 a{color:var(--text);text-decoration:none}
+  article h2{font-size:17px;margin:0 0 4px;line-height:1.45}
+  article h2 a{color:var(--text);text-decoration:none;cursor:pointer}
   article h2 a:hover{color:var(--accent);text-decoration:underline}
-  article p{margin:0 0 8px;font-size:15px}
+  .meta{color:var(--muted);font-size:13px;margin:0 0 8px}
+  article p{margin:0 0 10px;font-size:15px}
+  .tags{display:flex;flex-wrap:wrap;gap:6px}
+  .tag{background:var(--chip);color:var(--chip-text);font-size:12px;border-radius:6px;padding:1px 8px;cursor:pointer}
   .src{font-size:13px;color:var(--muted)}
   .src a{color:var(--accent);text-decoration:none}
   .src a:hover{text-decoration:underline}
+  .back{color:var(--accent);text-decoration:none;font-size:14px;cursor:pointer}
+  .detail h2{font-size:24px;line-height:1.4;margin:14px 0 6px}
+  .detail ul{padding-left:20px;margin:8px 0 16px}
+  .detail li{margin:0 0 8px;font-size:15px}
+  .detail h3{font-size:16px;margin:20px 0 6px}
+  .orig{display:inline-block;margin-top:8px;background:var(--accent);color:#fff;text-decoration:none;
+    border-radius:10px;padding:8px 18px;font-size:14px}
+  nav.days{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}
+  nav.days button{appearance:none;border:1px solid var(--border);background:var(--card);color:var(--text);
+    border-radius:999px;padding:5px 14px;font-size:13px;cursor:pointer;font-family:inherit}
+  nav.days button.active{background:var(--accent);border-color:var(--accent);color:#fff}
   footer{margin-top:34px;color:var(--muted);font-size:13px;border-top:1px solid var(--border);padding-top:14px}
   .empty{color:var(--muted);padding:30px 0}
+  .hidden{display:none}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <h1>AI 日报</h1>
-    <p class="sub">每天从推特等来源抓取 AI 动态，整理成中文摘要。点标题看原文。</p>
+    <h1 id="pageTitle">文章收藏</h1>
+    <p class="sub">精选 AI 文章，每篇一句话提炼加导读要点；点标题看导读，原文链接在里面。</p>
   </header>
-  <nav class="days" id="days"></nav>
-  <div class="date-line" id="dateLine"></div>
-  <main id="list"><p class="empty">加载中…</p></main>
+  <div class="tabs">
+    <button id="tabArticles" class="active">文章收藏</button>
+    <button id="tabDaily">AI 日报</button>
+  </div>
+
+  <section id="viewArticles">
+    <input class="search" id="search" type="search" placeholder="搜索标题、作者、关键词…">
+    <div class="tagbar" id="tagbar"></div>
+    <div class="count" id="count"></div>
+    <main id="articleList"><p class="empty">加载中…</p></main>
+  </section>
+
+  <section id="viewDetail" class="hidden"></section>
+
+  <section id="viewDaily" class="hidden">
+    <nav class="days" id="days"></nav>
+    <div class="count" id="dateLine"></div>
+    <main id="dailyList"><p class="empty">加载中…</p></main>
+  </section>
+
   <footer>
-    内容由 AI 自动抓取整理，厂商自述的数据会注明；每条附原始来源链接，请以原文为准。
-    往期内容同时以 Markdown 存放在仓库的 <code>days/</code> 目录。
+    内容由 AI 自动抓取整理，摘要与导读为提炼改写，请以原文为准。
+    日报往期同时以 Markdown 存放在仓库的 <code>days/</code> 目录。
   </footer>
 </div>
 <script>
 (function(){
-  var listEl=document.getElementById('list');
-  var daysEl=document.getElementById('days');
-  var dateEl=document.getElementById('dateLine');
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){
     return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-  function renderDay(day){
-    dateEl.textContent=day.date+' · 共 '+day.items.length+' 条';
-    listEl.innerHTML=day.items.map(function(it){
-      return '<article>'
-        +(it.tag?'<span class="tag">'+esc(it.tag)+'</span>':'')
-        +'<h2><a href="'+esc(it.url)+'" target="_blank" rel="noopener">'+esc(it.title)+'</a></h2>'
-        +'<p>'+esc(it.summary)+'</p>'
-        +'<div class="src">来源：<a href="'+esc(it.url)+'" target="_blank" rel="noopener">'+esc(it.source||'原文')+'</a></div>'
-        +'</article>';
-    }).join('')||'<p class="empty">这一天还没有内容。</p>';
+  var articles=[], activeTag='', keyword='';
+  var listEl=document.getElementById('articleList');
+  var tagbarEl=document.getElementById('tagbar');
+  var countEl=document.getElementById('count');
+
+  function show(view){
+    ['viewArticles','viewDetail','viewDaily'].forEach(function(id){
+      document.getElementById(id).classList.toggle('hidden',id!==view);
+    });
+    document.getElementById('tabArticles').classList.toggle('active',view!=='viewDaily');
+    document.getElementById('tabDaily').classList.toggle('active',view==='viewDaily');
+    document.getElementById('pageTitle').textContent = view==='viewDaily' ? 'AI 日报' : '文章收藏';
   }
-  fetch('data.json?t='+Date.now()).then(function(r){
+
+  function renderTags(){
+    var seen={}, tags=[];
+    articles.forEach(function(a){(a.tags||[]).forEach(function(t){
+      if(!seen[t]){seen[t]=1;tags.push(t);}});});
+    tagbarEl.innerHTML='';
+    tags.forEach(function(t){
+      var b=document.createElement('button');
+      b.textContent=t;
+      if(t===activeTag)b.className='active';
+      b.onclick=function(){activeTag=(activeTag===t?'':t);renderTags();renderList();};
+      tagbarEl.appendChild(b);
+    });
+  }
+
+  function filtered(){
+    return articles.filter(function(a){
+      if(activeTag && (a.tags||[]).indexOf(activeTag)<0)return false;
+      if(keyword){
+        var hay=(a.title+' '+a.author+' '+a.summary+' '+(a.tags||[]).join(' ')).toLowerCase();
+        if(hay.indexOf(keyword)<0)return false;
+      }
+      return true;
+    });
+  }
+
+  function renderList(){
+    var items=filtered();
+    countEl.textContent='共 '+items.length+' 篇';
+    if(!items.length){
+      listEl.innerHTML='<p class="empty">没有符合条件的文章，换个关键词或清除筛选试试。</p>';
+      return;
+    }
+    listEl.innerHTML=items.map(function(a){
+      var idx=articles.indexOf(a);
+      return '<article>'
+        +'<h2><a data-idx="'+idx+'">'+esc(a.title)+'</a></h2>'
+        +'<p class="meta">'+esc(a.author)+' · 收录于 '+esc(a.date)+'</p>'
+        +'<p>'+esc(a.summary)+'</p>'
+        +'<div class="tags">'+(a.tags||[]).map(function(t){
+            return '<span class="tag" data-tag="'+esc(t)+'">'+esc(t)+'</span>';}).join('')
+        +'</div></article>';
+    }).join('');
+    listEl.querySelectorAll('h2 a').forEach(function(el){
+      el.onclick=function(){location.hash='#/a/'+el.getAttribute('data-idx');};
+    });
+    listEl.querySelectorAll('.tag').forEach(function(el){
+      el.onclick=function(){activeTag=el.getAttribute('data-tag');renderTags();renderList();
+        window.scrollTo({top:0,behavior:'smooth'});};
+    });
+  }
+
+  function renderDetail(idx){
+    var a=articles[idx];
+    if(!a){show('viewArticles');return;}
+    var el=document.getElementById('viewDetail');
+    el.innerHTML='<a class="back" id="backBtn">← 返回文章收藏</a>'
+      +'<div class="detail"><h2>'+esc(a.title)+'</h2>'
+      +'<p class="meta">'+esc(a.author)+' · 收录于 '+esc(a.date)+'</p>'
+      +'<p>'+esc(a.summary)+'</p>'
+      +((a.points&&a.points.length)?'<h3>导读要点</h3><ul>'
+        +a.points.map(function(p){return '<li>'+esc(p)+'</li>';}).join('')+'</ul>':'')
+      +'<div class="tags">'+(a.tags||[]).map(function(t){
+          return '<span class="tag">'+esc(t)+'</span>';}).join('')+'</div>'
+      +'<a class="orig" href="'+esc(a.url)+'" target="_blank" rel="noopener">阅读原文 →</a>'
+      +'</div>';
+    document.getElementById('backBtn').onclick=function(){location.hash='';};
+    show('viewDetail');
+    window.scrollTo(0,0);
+  }
+
+  function route(){
+    var m=location.hash.match(/^#\/a\/(\d+)$/);
+    if(m)renderDetail(parseInt(m[1],10));
+    else if(document.getElementById('viewDaily').classList.contains('hidden'))show('viewArticles');
+  }
+  window.addEventListener('hashchange',route);
+
+  document.getElementById('search').addEventListener('input',function(e){
+    keyword=e.target.value.trim().toLowerCase();renderList();
+  });
+  document.getElementById('tabArticles').onclick=function(){location.hash='';show('viewArticles');};
+  document.getElementById('tabDaily').onclick=function(){show('viewDaily');loadDaily();};
+
+  fetch('articles.json?t='+Date.now()).then(function(r){
     if(!r.ok)throw new Error(r.status);return r.json();
   }).then(function(data){
-    var days=(data.days||[]).slice().sort(function(a,b){return a.date<b.date?1:-1;});
-    if(!days.length){listEl.innerHTML='<p class="empty">还没有内容，明天见。</p>';return;}
-    days.forEach(function(day,i){
-      var b=document.createElement('button');
-      b.textContent=day.date;
-      if(i===0)b.className='active';
-      b.onclick=function(){
-        daysEl.querySelectorAll('button').forEach(function(x){x.classList.remove('active');});
-        b.classList.add('active');renderDay(day);
-        window.scrollTo({top:0,behavior:'smooth'});
-      };
-      daysEl.appendChild(b);
-    });
-    renderDay(days[0]);
+    articles=(data.articles||[]).slice().sort(function(a,b){return a.date<b.date?1:-1;});
+    renderTags();renderList();route();
   }).catch(function(){
     listEl.innerHTML='<p class="empty">数据加载失败，稍后刷新试试。</p>';
   });
+
+  var dailyLoaded=false;
+  function loadDaily(){
+    if(dailyLoaded)return;dailyLoaded=true;
+    var daysEl=document.getElementById('days');
+    var dateEl=document.getElementById('dateLine');
+    var dailyEl=document.getElementById('dailyList');
+    function renderDay(day){
+      dateEl.textContent=day.date+' · 共 '+day.items.length+' 条';
+      dailyEl.innerHTML=day.items.map(function(it){
+        return '<article>'
+          +(it.tag?'<div class="tags" style="margin-bottom:8px"><span class="tag">'+esc(it.tag)+'</span></div>':'')
+          +'<h2><a href="'+esc(it.url)+'" target="_blank" rel="noopener">'+esc(it.title)+'</a></h2>'
+          +'<p>'+esc(it.summary)+'</p>'
+          +'<div class="src">来源：<a href="'+esc(it.url)+'" target="_blank" rel="noopener">'+esc(it.source||'原文')+'</a></div>'
+          +'</article>';
+      }).join('')||'<p class="empty">这一天还没有内容。</p>';
+    }
+    fetch('data.json?t='+Date.now()).then(function(r){
+      if(!r.ok)throw new Error(r.status);return r.json();
+    }).then(function(data){
+      var days=(data.days||[]).slice().sort(function(a,b){return a.date<b.date?1:-1;});
+      if(!days.length){dailyEl.innerHTML='<p class="empty">还没有内容，明天见。</p>';return;}
+      days.forEach(function(day,i){
+        var b=document.createElement('button');
+        b.textContent=day.date;
+        if(i===0)b.className='active';
+        b.onclick=function(){
+          daysEl.querySelectorAll('button').forEach(function(x){x.classList.remove('active');});
+          b.classList.add('active');renderDay(day);
+        };
+        daysEl.appendChild(b);
+      });
+      renderDay(days[0]);
+    }).catch(function(){
+      dailyEl.innerHTML='<p class="empty">数据加载失败，稍后刷新试试。</p>';
+    });
+  }
 })();
 </script>
 </body>
