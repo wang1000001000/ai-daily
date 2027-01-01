@@ -173,6 +173,11 @@
       +'<p>'+esc(a.summary)+'</p>'
       +((a.points&&a.points.length)?'<h3>导读要点</h3><ul>'
         +a.points.map(function(p){return '<li>'+esc(p)+'</li>';}).join('')+'</ul>':'')
+      +((a.body&&a.body.length)?'<h3>精读</h3>'
+        +a.body.map(function(b){
+            return (b.h?'<h3>'+esc(b.h)+'</h3>':'')
+              +(b.p?'<p>'+esc(b.p)+'</p>':'');
+          }).join(''):'')
       +'<div class="tags">'+(a.tags||[]).map(function(t){
           return '<span class="tag">'+esc(t)+'</span>';}).join('')+'</div>'
       +'<a class="orig" href="'+esc(a.url)+'" target="_blank" rel="noopener">阅读原文 →</a>'
